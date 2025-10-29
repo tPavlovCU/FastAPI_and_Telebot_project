@@ -12,6 +12,9 @@ class WikipediaClient:
         "User-Agent": "Mozilla/5.0"
     }
 
+
+
+
     def _make_request(self, params, url: str | None = None):
         """
         Внутренний метод для выполнения запроса к Wikipedia API.
