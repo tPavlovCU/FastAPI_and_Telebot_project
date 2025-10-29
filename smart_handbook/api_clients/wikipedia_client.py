@@ -13,8 +13,6 @@ class WikipediaClient:
     }
 
 
-
-
     def _make_request(self, params, url: str | None = None):
         """
         Внутренний метод для выполнения запроса к Wikipedia API.
