@@ -5,8 +5,8 @@ class WikipediaClient:
     """
     Клиент для взаимодействия с Wikipedia API.
     """
-
-    BASE_URL = f"https://ru.wikipedia.org/w/api.php"
+    lang = 'ru'
+    BASE_URL = f"https://{lang}.wikipedia.org/w/api.php"
 
     HEADERS = {
         "User-Agent": "Mozilla/5.0"
@@ -17,8 +17,12 @@ class WikipediaClient:
         """
         Внутренний метод для выполнения запроса к Wikipedia API.
         """
-
-        pass
+        try:
+            response = requests.get(url=url, params=params, headers=self.HEADERS)
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            print('ошибка', e)
+            return None
 
     def get_summary(self, term, lang="ru", chars=500):
         """
@@ -32,7 +36,21 @@ class WikipediaClient:
         Returns:
             Краткое содержание статьи или None, если статья не найдена или произошла ошибка.
         """
-        pass
+        BASE_URL = f"https://{lang}.wikipedia.org/w/api.php"
+        params = {
+            "action": "query",
+            "format": "json",
+            "titles":  term,
+            "prop": "extracts",
+            "exintro": True,
+            "explaintext": True,
+            "redirects": 1
+        }
+        response = self._make_request(params, BASE_URL)
+        key_id = list(response["query"]["pages"].keys())[0]
+        answer = response["query"]["pages"][key_id]["extract"][:chars-1]
+        return answer
+
 
     def get_full_article(self, term, lang="ru"):
         """
