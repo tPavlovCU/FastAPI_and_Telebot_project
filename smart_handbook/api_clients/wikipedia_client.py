@@ -36,20 +36,23 @@ class WikipediaClient:
         Returns:
             Краткое содержание статьи или None, если статья не найдена или произошла ошибка.
         """
-        BASE_URL = f"https://{lang}.wikipedia.org/w/api.php"
-        params = {
-            "action": "query",
-            "format": "json",
-            "titles":  term,
-            "prop": "extracts",
-            "exintro": True,
-            "explaintext": True,
-            "redirects": 1
-        }
-        response = self._make_request(params, BASE_URL)
-        key_id = list(response["query"]["pages"].keys())[0]
-        answer = response["query"]["pages"][key_id]["extract"][:chars-1]
-        return answer
+        try:
+            BASE_URL = self.get_article_url(term, lang)
+            params = {
+                "action": "query",
+                "format": "json",
+                "titles": term,
+                "prop": "extracts",
+                "exintro": True,
+                "explaintext": True,
+                "redirects": 1
+            }
+            response = self._make_request(params, BASE_URL)
+            key_id = list(response["query"]["pages"].keys())[0]
+            answer = response["query"]["pages"][key_id]["extract"]#[:chars - 1]
+            return answer
+        except:
+            return None
 
 
     def get_full_article(self, term, lang="ru"):
@@ -59,11 +62,25 @@ class WikipediaClient:
         Args:
             term: Термин для поиска.
             lang: Язык Wikipedia.
-
         Returns:
             Полный текст статьи или None.
         """
-        pass
+        try:
+            BASE_URL = self.get_article_url(term, lang)
+            params = {
+                "action": "query",
+                "format": "json",
+                "titles": term,
+                "prop": "extracts",
+                "explaintext": True,
+                "redirects": 1
+            }
+            response = self._make_request(params, BASE_URL)
+            key_id = list(response["query"]["pages"].keys())[0]
+            answer = response["query"]["pages"][key_id]["extract"]
+            return answer
+        except:
+            return None
 
     def get_article_url(self, term: str, lang="ru"):
         """
@@ -76,4 +93,7 @@ class WikipediaClient:
         Returns:
             URL статьи или None.
         """
+        BASE_URL = f"https://{lang}.wikipedia.org/w/api.php"
+
+        return BASE_URL
         pass
