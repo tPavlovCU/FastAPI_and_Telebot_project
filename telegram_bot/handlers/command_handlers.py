@@ -90,6 +90,3 @@ def register_handlers(bot):
         """
         bot.send_message(message.chat.id, "Неизвестная команда. Используйте /wiki <термин>.")
 
-    @bot.callback_query_handler(func=lambda call: True)
-    def callback_query_handler(call):
-        pass
