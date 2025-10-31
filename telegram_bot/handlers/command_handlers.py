@@ -18,7 +18,7 @@ def register_handlers(bot):
         Реализуй все обработчики команд внутри этой функции.
         Используй декораторы @bot.message_handler() для регистрации.
     """
-    bot = TeleBot(config.TELEGRAM_BOT_TOKEN)
+
 
 
     @bot.message_handler(commands=['start'])
@@ -32,7 +32,9 @@ def register_handlers(bot):
             Пример: "Привет! Я Умный Справочник. Чтобы получить определение, 
                      используйте команду /wiki <термин>. Например: /wiki Интеграл"
         """
-        raise NotImplementedError("Реализуй обработчик команды /start")
+        bot.send_message(message.chat.id, "Привет! Я Умный Справочник. Чтобы получить определение, используйте команду /wiki <термин>. Например: /wiki Иниеграл")
+
+
     
     @bot.message_handler(commands=['help'])
     def help_command(message):
@@ -45,7 +47,7 @@ def register_handlers(bot):
             Пример: "Я могу найти краткое определение по любому термину из Wikipedia.
                      Просто используйте команду /wiki <термин>.\nПример: /wiki Эйлер"
         """
-        raise NotImplementedError("Реализуй обработчик команды /help")
+        bot.send_message(message.chat.id, "Я могу найти краткое определение по любому термину из Wikipedia. Просто используйте /wiki <термин>. Пример: /wiki Эйлер")
     
     @bot.message_handler(commands=['wiki'])
     def wiki_command(message):
@@ -62,7 +64,16 @@ def register_handlers(bot):
                - Если summary == None -> отправь "Термин '{term}' не найден в Wikipedia."
             5. Обработай исключения
         """
-        raise NotImplementedError("Реализуй обработчик команды /wiki")
+        term = (message.text.strip('/wiki '))
+        if term == '':
+            bot.send_message(message.chat.id, 'Пожалуйста, укажите термин для поиска. Пример: /wiki интеграл')
+        else:
+            answer = wikipedia_client.get_summary(term, lang="ru")
+
+            if answer is None:
+                bot.send_message(message.chat.id, f'Термин {term} не найден в Wikipedia.')
+            else:
+                bot.send_message(message.chat.id, answer)
     
     @bot.message_handler(func=lambda message: message.text.startswith('/'))
     def unknown_command(message):
@@ -72,5 +83,4 @@ def register_handlers(bot):
         TODO:
             Отправь сообщение: "Неизвестная команда. Используйте /wiki <термин>."
         """
-        raise NotImplementedError("Реализуй обработчик неизвестных команд")
-    bot.polling()
+        bot.send_message(message.chat.id, "Неизвестная команда. Используйте /wiki <термин>.")

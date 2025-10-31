@@ -21,9 +21,21 @@ def main() -> None:
         7. Запусти бота
         8. Оберни создание и запуск бота в try/except
     """
-    raise NotImplementedError(
-        "Реализуй функцию main() согласно заданию"
-    )
+    try:
+        load_dotenv('../token.env')
+        TOKEN = os.getenv("TG_BOT_TOKEN")
+        if TOKEN is None:
+            print('пустой токен')
+        else:
+            bot = telebot.TeleBot(TOKEN)
+            register_handlers(bot)
+            bot.polling()
+    except Exception as e:
+        print('произошла ошибка', e)
+
+
+
+
 
 
 if __name__ == "__main__":
