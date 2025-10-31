@@ -68,8 +68,10 @@ def register_handlers(bot):
         if term == '':
             bot.send_message(message.chat.id, 'Пожалуйста, укажите термин для поиска. Пример: /wiki интеграл')
         else:
-            answer = wikipedia_client.get_summary(term, lang="ru")
-
+            try:
+                answer = wikipedia_client.get_summary(term, lang="ru")
+            except:
+                print('Ошибка обращения к get_summary')
             if answer is None:
                 bot.send_message(message.chat.id, f'Термин {term} не найден в Wikipedia.')
             else:
