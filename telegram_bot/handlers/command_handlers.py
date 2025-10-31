@@ -1,4 +1,6 @@
 import requests
+from telebot import TeleBot
+
 from smart_handbook.api_clients.wikipedia_client import WikipediaClient
 
 # Создаём экземпляр клиента Wikipedia
@@ -16,7 +18,9 @@ def register_handlers(bot):
         Реализуй все обработчики команд внутри этой функции.
         Используй декораторы @bot.message_handler() для регистрации.
     """
-    
+    bot = TeleBot(config.TELEGRAM_BOT_TOKEN)
+
+
     @bot.message_handler(commands=['start'])
     def start_command(message):
         """
@@ -69,3 +73,4 @@ def register_handlers(bot):
             Отправь сообщение: "Неизвестная команда. Используйте /wiki <термин>."
         """
         raise NotImplementedError("Реализуй обработчик неизвестных команд")
+    bot.polling()
