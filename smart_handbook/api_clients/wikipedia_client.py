@@ -21,7 +21,7 @@ class WikipediaClient:
             response = requests.get(url=url, params=params, headers=self.HEADERS)
             return response.json()
         except requests.exceptions.RequestException as e:
-            print('ошибка', e)
+            print('Ошибка при запросе', e)
             return None
 
     def get_summary(self, term, lang="ru", chars=500):
@@ -37,7 +37,7 @@ class WikipediaClient:
             Краткое содержание статьи или None, если статья не найдена или произошла ошибка.
         """
         try:
-            BASE_URL = self.get_article_url(term, lang)
+            BASE_URL = f"https://{lang}.wikipedia.org/w/api.php"
             params = {
                 "action": "query",
                 "format": "json",
@@ -49,11 +49,15 @@ class WikipediaClient:
             }
             response = self._make_request(params, BASE_URL)
             key_id = list(response["query"]["pages"].keys())[0]
-            answer = response["query"]["pages"][key_id]["extract"]#[:chars - 1]
+            try:
+                 answer = response["query"]["pages"][key_id]["extract"]#[:chars - 1]
+            except:
+                print('Ошибка значения')
+                return None
             return answer
         except:
+            print("Ошибка получения краткой статьи")
             return None
-
 
     def get_full_article(self, term, lang="ru"):
         """
@@ -80,6 +84,7 @@ class WikipediaClient:
             answer = response["query"]["pages"][key_id]["extract"]
             return answer
         except:
+            print("ошибка получения полной статьи")
             return None
 
     def get_article_url(self, term: str, lang="ru"):
@@ -93,7 +98,6 @@ class WikipediaClient:
         Returns:
             URL статьи или None.
         """
-        BASE_URL = f"https://{lang}.wikipedia.org/w/api.php"
-
+        BASE_URL = f"https://{lang}.wikipedia.org/wiki/{term}"
         return BASE_URL
-        pass
+

@@ -5,7 +5,7 @@ import telebot
 from dotenv import load_dotenv
 
 from telegram_bot.handlers.command_handlers import register_handlers
-
+1
 
 def main() -> None:
     """
@@ -29,7 +29,7 @@ def main() -> None:
         else:
             bot = telebot.TeleBot(TOKEN)
             register_handlers(bot)
-            bot.polling()
+            bot.polling(none_stop=True)
     except Exception as e:
         print('произошла ошибка', e)
 

@@ -74,7 +74,10 @@ def register_handlers(bot):
                 bot.send_message(message.chat.id, f'Термин {term} не найден в Wikipedia.')
             else:
                 bot.send_message(message.chat.id, answer)
-    
+                #try:
+                #    bot.send_message(message.chat.id, wikipedia_client.get_article_url(term))
+                #except:
+                #    print(wikipedia_client.get_article_url(term))
     @bot.message_handler(func=lambda message: message.text.startswith('/'))
     def unknown_command(message):
         """
@@ -84,3 +87,7 @@ def register_handlers(bot):
             Отправь сообщение: "Неизвестная команда. Используйте /wiki <термин>."
         """
         bot.send_message(message.chat.id, "Неизвестная команда. Используйте /wiki <термин>.")
+
+    @bot.callback_query_handler(func=lambda call: True)
+    def callback_query_handler(call):
+        pass
