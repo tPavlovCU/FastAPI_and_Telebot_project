@@ -113,7 +113,7 @@ def register_handlers(bot):
                     bot.send_message(message.chat.id, answer, reply_markup=_keyboard(
                         state={'Кратко': ['wiki_less_info'],
                                'Читать в Wikipedia.': ['wiki_send_link', link]}))
-        update_user_state(message.chat.id, last_term=term, display_mode='summary', summary_text=answer,
+            update_user_state(message.chat.id, last_term=term, display_mode='summary', summary_text=answer,
                           article_url=link, last_message_id=message.message_id)
 
     @bot.message_handler(func=lambda message: message.text.startswith('/'))
