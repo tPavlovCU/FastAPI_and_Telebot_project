@@ -1,10 +1,40 @@
 import requests
 from telebot import TeleBot
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 from smart_handbook.api_clients.wikipedia_client import WikipediaClient
+from telegram_bot.state import *
 
 # Создаём экземпляр клиента Wikipedia
 wikipedia_client = WikipediaClient()
+
+MAX_LEN = 3900  # лимит Telegram ~4096
+
+
+
+def _cut(text: str | None) -> str:
+    """Обрезает текст до MAX_LEN символов."""
+    if not text:
+        return ""
+    return text if len(text) <= MAX_LEN else text[:MAX_LEN] + "…"
+
+
+def _keyboard(state: dict) -> InlineKeyboardMarkup:
+    """Создает клавиатуру с инлайн-кнопками."""
+    # TODO:
+    # 1. Создай объект клавиатуры
+    # 2. Определи текст кнопки переключения
+    # 3. Создай кнопку переключения:
+    # 4. Если есть URL статьи, создай кнопку ссылки
+    # 5. Верни markup
+    markup = InlineKeyboardMarkup()
+    for text in state:
+        data = state[text]
+        if len(data) == 1:
+            markup.add(InlineKeyboardButton(text, callback_data=data[0]))
+        else:
+            markup.add(InlineKeyboardButton(text, callback_data=data[0], url=data[1]))
+    return markup
 
 
 def register_handlers(bot):
@@ -19,8 +49,6 @@ def register_handlers(bot):
         Используй декораторы @bot.message_handler() для регистрации.
     """
 
-
-
     @bot.message_handler(commands=['start'])
     def start_command(message):
         """
@@ -32,10 +60,10 @@ def register_handlers(bot):
             Пример: "Привет! Я Умный Справочник. Чтобы получить определение, 
                      используйте команду /wiki <термин>. Например: /wiki Интеграл"
         """
-        bot.send_message(message.chat.id, "Привет! Я Умный Справочник. Чтобы получить определение, используйте команду /wiki <термин>. Например: /wiki Иниеграл")
+        bot.send_message(message.chat.id,"Привет! Я Умный Справочник. Чтобы получить определение, используйте команду /wiki <термин>. Например: /wiki Интеграл")
+        get_user_state(message.chat.id)
+        update_user_state(message.chat.id,last_message_id = message.message_id)
 
-
-    
     @bot.message_handler(commands=['help'])
     def help_command(message):
         """
@@ -47,8 +75,9 @@ def register_handlers(bot):
             Пример: "Я могу найти краткое определение по любому термину из Wikipedia.
                      Просто используйте команду /wiki <термин>.\nПример: /wiki Эйлер"
         """
-        bot.send_message(message.chat.id, "Я могу найти краткое определение по любому термину из Wikipedia. Просто используйте /wiki <термин>. Пример: /wiki Эйлер")
-    
+        bot.send_message(message.chat.id,
+                         "Я могу найти краткое определение по любому термину из Wikipedia. Просто используйте /wiki <термин>. Пример: /wiki Эйлер")
+        update_user_state(message.chat.id, last_message_id=message.message_id)
     @bot.message_handler(commands=['wiki'])
     def wiki_command(message):
         """
@@ -75,11 +104,18 @@ def register_handlers(bot):
             if answer is None:
                 bot.send_message(message.chat.id, f'Термин {term} не найден в Wikipedia.')
             else:
-                bot.send_message(message.chat.id, answer)
-                #try:
-                #    bot.send_message(message.chat.id, wikipedia_client.get_article_url(term))
-                #except:
-                #    print(wikipedia_client.get_article_url(term))
+                link = wikipedia_client.get_article_url(term, lang="ru")
+                if get_user_state(message.chat.id)['display_mode'] == 'summary':
+                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard(
+                        state={'Подробнее': ['wiki_more_info'],
+                               'Читать в Wikipedia.': ['wiki_send_link', link]}))
+                else:
+                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard(
+                        state={'Кратко': ['wiki_less_info'],
+                               'Читать в Wikipedia.': ['wiki_send_link', link]}))
+        update_user_state(message.chat.id, last_term=term, display_mode='summary', summary_text=answer,
+                          article_url=link, last_message_id=message.message_id)
+
     @bot.message_handler(func=lambda message: message.text.startswith('/'))
     def unknown_command(message):
         """
@@ -89,4 +125,4 @@ def register_handlers(bot):
             Отправь сообщение: "Неизвестная команда. Используйте /wiki <термин>."
         """
         bot.send_message(message.chat.id, "Неизвестная команда. Используйте /wiki <термин>.")
-
+        update_user_state(message.chat.id, last_message_id=message.message_id)

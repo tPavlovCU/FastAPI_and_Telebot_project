@@ -24,7 +24,9 @@ def get_user_state(chat_id: int) -> dict:
     #        'last_message_id': None
     #    }
     # 2. Верни user_states[chat_id]
-    if user_states[chat_id] is None:
+    try:
+        return user_states[chat_id]
+    except:
         user_states[chat_id] = {
             'last_term': None,
             'display_mode': 'summary',  # или 'full'
@@ -47,7 +49,9 @@ def update_user_state(chat_id: int, **kwargs) -> None:
     # 1. Получи состояние
     # 2. Обнови его
     for key, value in kwargs.items():
-        user_states[key] = value
+        if key not in user_states[chat_id]:
+            print('Ошибка ключа',key, value)
+        user_states[chat_id][key] = value
     return None
 
 

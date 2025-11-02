@@ -22,7 +22,9 @@ class WikipediaClient:
             return response.json()
         except requests.exceptions.RequestException as e:
             print('Ошибка при запросе', e)
+            response = requests.get(url=url, params=params, headers=self.HEADERS)
             return None
+
 
     def get_summary(self, term, lang="ru", chars=500):
         """
@@ -70,7 +72,7 @@ class WikipediaClient:
             Полный текст статьи или None.
         """
         try:
-            BASE_URL = self.get_article_url(term, lang)
+            BASE_URL = f"https://{lang}.wikipedia.org/w/api.php"
             params = {
                 "action": "query",
                 "format": "json",
@@ -84,6 +86,7 @@ class WikipediaClient:
             answer = response["query"]["pages"][key_id]["extract"]
             return answer
         except:
+            response = self._make_request(params, BASE_URL)
             print("ошибка получения полной статьи")
             return None
 
