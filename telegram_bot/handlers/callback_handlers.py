@@ -36,9 +36,9 @@ def register_callback_handlers(bot):
         chat_id = call.message.chat.id
         link = wikipedia_client.get_article_url(get_user_state(chat_id)['last_term'], lang="ru")
         markup_more = _keyboard(
-            state={'type': 'pass', 'Подробнее': ['wiki_more_info'], 'Читать в Wikipedia.': ['wiki_send_link', link]})
+            get_user_state(chat_id))
         markup_less = _keyboard(
-            state={'type': 'pass', 'Кратко': ['wiki_less_info'], 'Читать в Wikipedia.': ['wiki_send_link', link]})
+            get_user_state(chat_id))
         try:
             last_term = get_user_state(chat_id)['last_term']
         except:

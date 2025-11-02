@@ -28,30 +28,25 @@ def _keyboard(state: dict) -> InlineKeyboardMarkup:
     # 4. Если есть URL статьи, создай кнопку ссылки
     # 5. Верни markup
     try:
-        try:
-            state['type']
-        except:
-            print('staaate', state)
-        if state['type'] == 'summary':
-            state = {'type': 'pass', 'Подробнее': ['wiki_more_info'],
-                     'Читать в Wikipedia.': ['wiki_send_link', state["link"]]}
-        elif state['type'] == 'full':
-            state = {'type': 'pass', 'Кратко': ['wiki_less_info'],
-                     'Читать в Wikipedia.': ['wiki_send_link', state["link"]]}
-        elif state['type'] == 'pass':
-            pass
+        if state['display_mode'] == 'summary':
+            dictionary = {'Подробнее': ['wiki_more_info'],
+                          'Читать в Wikipedia.': ['wiki_send_link', state['article_url']]}
+        elif state['display_mode'] == 'full':
+            dictionary = {'Кратко': ['wiki_less_info'],
+                          'Читать в Wikipedia.': ['wiki_send_link', state['article_url']]}
+
     except:
         print(state)
     markup = InlineKeyboardMarkup()
-    for text in state:
-        data = state[text]
-        if len(data) == 1 and state[text] != 'pass':
+    for text in dictionary:
+        data = dictionary[text]
+        if len(data) == 1:
             markup.add(InlineKeyboardButton(text, callback_data=data[0]))
         else:
-            if state[text] == 'pass':
-                pass
-            else:
-                markup.add(InlineKeyboardButton(text, callback_data=data[0], url=data[1]))
+            if data[1] == 'a':
+                print(state)
+                print(data)
+            markup.add(InlineKeyboardButton(text, callback_data=data[0], url=data[1]))
     return markup
 
 
@@ -123,10 +118,11 @@ def register_handlers(bot):
                 bot.send_message(message.chat.id, f'Термин {term} не найден в Wikipedia.')
             else:
                 link = wikipedia_client.get_article_url(term, lang="ru")
+                update_user_state(message.chat.id, last_term=term, article_url=link)
                 if get_user_state(message.chat.id)['display_mode'] == 'summary':
-                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard({'type': 'summary', "link": link}))
+                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard(get_user_state(message.chat.id)))
                 else:
-                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard({'type': 'full', "link": link}))
+                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard(get_user_state(message.chat.id)))
                 update_user_state(message.chat.id, last_term=term, display_mode='summary', summary_text=answer,
                           article_url=link, last_message_id=message.message_id)
 
