@@ -106,6 +106,7 @@ def register_handlers(bot):
                - Если summary == None -> отправь "Термин '{term}' не найден в Wikipedia."
             5. Обработай исключения
         """
+        answer = None
         term = (message.text.strip('/wiki '))
         if term == '':
             bot.send_message(message.chat.id, 'Пожалуйста, укажите термин для поиска. Пример: /wiki интеграл')
