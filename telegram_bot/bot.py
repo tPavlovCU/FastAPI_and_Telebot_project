@@ -41,13 +41,13 @@ def main() -> None:
     if TOKEN is None:
         print('пустой токен')
     else:
-        bot = telebot.TeleBot(TOKEN)
-        register_handlers(bot)
         try:
+            bot = telebot.TeleBot(TOKEN)
+            register_handlers(bot)
             register_callback_handlers(bot)
+            bot.polling(none_stop=True)
         except:
-            print('callback не зарегистрирован')
-    bot.polling(none_stop=True)
+            print('некорректный токен')
     #except Exception as e:
     #    print('произошла ошибка', e)
 

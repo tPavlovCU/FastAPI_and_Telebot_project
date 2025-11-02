@@ -48,6 +48,8 @@ def update_user_state(chat_id: int, **kwargs) -> None:
     # TODO:
     # 1. Получи состояние
     # 2. Обнови его
+    if chat_id not in user_states:
+        get_user_state(chat_id)
     for key, value in kwargs.items():
         if key not in user_states[chat_id]:
             print('Ошибка ключа',key, value)
