@@ -30,10 +30,10 @@ def _keyboard(state: dict) -> InlineKeyboardMarkup:
     try:
         if state['display_mode'] == 'summary':
             dictionary = {'Подробнее': ['wiki_more_info'],
-                          'Читать в Wikipedia.': ['wiki_send_link', state['article_url']]}
+                          'Читать в Wikipedia': ['wiki_send_link', state['article_url']]}
         elif state['display_mode'] == 'full':
             dictionary = {'Кратко': ['wiki_less_info'],
-                          'Читать в Wikipedia.': ['wiki_send_link', state['article_url']]}
+                          'Читать в Wikipedia': ['wiki_send_link', state['article_url']]}
 
     except:
         print(state)
