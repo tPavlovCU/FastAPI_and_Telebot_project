@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 
 from telegram_bot.handlers.command_handlers import register_handlers
 from telegram_bot.handlers.callback_handlers import register_callback_handlers
+
+
 def main() -> None:
     """
     Запускает бота.
@@ -48,12 +50,6 @@ def main() -> None:
             bot.polling(none_stop=True)
         except:
             print('некорректный токен')
-    #except Exception as e:
-    #    print('произошла ошибка', e)
-
-
-
-
 
 
 if __name__ == "__main__":

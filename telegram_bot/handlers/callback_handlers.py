@@ -18,7 +18,7 @@ def register_callback_handlers(bot):
         bot: Экземпляр telebot.TeleBot
     """
 
-    #@bot.callback_query_handler(func=lambda call: call.data.startswith('wiki:'))
+    # @bot.callback_query_handler(func=lambda call: call.data.startswith('wiki:'))
     @bot.callback_query_handler(func=lambda call: True)
     def handle_wiki_callback(call):
         """Обработчик callback-запросов для кнопок Wikipedia."""
@@ -30,15 +30,15 @@ def register_callback_handlers(bot):
         # 5. Переключи режим
         # 6. Обнови состояние
         # 7. Отредактируй сообщение
-        print(call.data)
         bot.answer_callback_query(call.id)
         message = call.message
         message_id = call.message.id
         chat_id = call.message.chat.id
         link = wikipedia_client.get_article_url(get_user_state(chat_id)['last_term'], lang="ru")
         markup_more = _keyboard(
-            state={'Подробнее': ['wiki_more_info'], 'Читать в Wikipedia.': ['wiki_send_link', link]})
-        markup_less = _keyboard(state={'Кратко': ['wiki_less_info'], 'Читать в Wikipedia.': ['wiki_send_link', link]})
+            state={'type': 'pass', 'Подробнее': ['wiki_more_info'], 'Читать в Wikipedia.': ['wiki_send_link', link]})
+        markup_less = _keyboard(
+            state={'type': 'pass', 'Кратко': ['wiki_less_info'], 'Читать в Wikipedia.': ['wiki_send_link', link]})
         try:
             last_term = get_user_state(chat_id)['last_term']
         except:
@@ -50,4 +50,4 @@ def register_callback_handlers(bot):
         elif call.data == 'wiki_less_info':
             answer = wikipedia_client.get_summary(last_term, lang="ru")
             bot.edit_message_text(chat_id=chat_id, message_id=message_id, text=_cut(answer), reply_markup=markup_more)
-            update_user_state(chat_id, display_mode='summary', summary=answer)
+            update_user_state(chat_id, display_mode='summary', summary_text=answer)

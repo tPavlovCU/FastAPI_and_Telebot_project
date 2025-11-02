@@ -27,13 +27,31 @@ def _keyboard(state: dict) -> InlineKeyboardMarkup:
     # 3. Создай кнопку переключения:
     # 4. Если есть URL статьи, создай кнопку ссылки
     # 5. Верни markup
+    try:
+        try:
+            state['type']
+        except:
+            print('staaate', state)
+        if state['type'] == 'summary':
+            state = {'type': 'pass', 'Подробнее': ['wiki_more_info'],
+                     'Читать в Wikipedia.': ['wiki_send_link', state["link"]]}
+        elif state['type'] == 'full':
+            state = {'type': 'pass', 'Кратко': ['wiki_less_info'],
+                     'Читать в Wikipedia.': ['wiki_send_link', state["link"]]}
+        elif state['type'] == 'pass':
+            pass
+    except:
+        print(state)
     markup = InlineKeyboardMarkup()
     for text in state:
         data = state[text]
-        if len(data) == 1:
+        if len(data) == 1 and state[text] != 'pass':
             markup.add(InlineKeyboardButton(text, callback_data=data[0]))
         else:
-            markup.add(InlineKeyboardButton(text, callback_data=data[0], url=data[1]))
+            if state[text] == 'pass':
+                pass
+            else:
+                markup.add(InlineKeyboardButton(text, callback_data=data[0], url=data[1]))
     return markup
 
 
@@ -106,14 +124,10 @@ def register_handlers(bot):
             else:
                 link = wikipedia_client.get_article_url(term, lang="ru")
                 if get_user_state(message.chat.id)['display_mode'] == 'summary':
-                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard(
-                        state={'Подробнее': ['wiki_more_info'],
-                               'Читать в Wikipedia.': ['wiki_send_link', link]}))
+                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard({'type': 'summary', "link": link}))
                 else:
-                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard(
-                        state={'Кратко': ['wiki_less_info'],
-                               'Читать в Wikipedia.': ['wiki_send_link', link]}))
-            update_user_state(message.chat.id, last_term=term, display_mode='summary', summary_text=answer,
+                    bot.send_message(message.chat.id, answer, reply_markup=_keyboard({'type': 'full', "link": link}))
+                update_user_state(message.chat.id, last_term=term, display_mode='summary', summary_text=answer,
                           article_url=link, last_message_id=message.message_id)
 
     @bot.message_handler(func=lambda message: message.text.startswith('/'))

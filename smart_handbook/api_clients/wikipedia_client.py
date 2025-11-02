@@ -12,7 +12,6 @@ class WikipediaClient:
         "User-Agent": "Mozilla/5.0"
     }
 
-
     def _make_request(self, params, url: str | None = None):
         """
         Внутренний метод для выполнения запроса к Wikipedia API.
@@ -24,7 +23,6 @@ class WikipediaClient:
             print('Ошибка при запросе', e)
             response = requests.get(url=url, params=params, headers=self.HEADERS)
             return None
-
 
     def get_summary(self, term, lang="ru", chars=500):
         """
@@ -52,7 +50,7 @@ class WikipediaClient:
             response = self._make_request(params, BASE_URL)
             key_id = list(response["query"]["pages"].keys())[0]
             try:
-                 answer = response["query"]["pages"][key_id]["extract"]#[:chars - 1]
+                answer = response["query"]["pages"][key_id]["extract"]  # [:chars - 1]
             except:
                 print('Ошибка значения')
                 return None
@@ -103,4 +101,3 @@ class WikipediaClient:
         """
         BASE_URL = f"https://{lang}.wikipedia.org/wiki/{term}"
         return BASE_URL
-
